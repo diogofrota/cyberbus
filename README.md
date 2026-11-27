@@ -1,25 +1,35 @@
 <div align="center">
   <h1>CyberBus</h1>
   <p><strong>Sua viagem, sempre por perto.</strong></p>
-  <p>Um protótipo interativo para acompanhar uma viagem rodoviária do embarque à chegada.</p>
+  <p>Protótipo interativo para acompanhar uma viagem rodoviária do embarque à chegada.</p>
+  <p><a href="https://diogofrota.github.io/cyberbus/">Abrir demonstração</a> · <a href="https://youtu.be/ID9_RNc8Y-E">Ver vídeo pitch</a> · <a href="docs/arquitetura.md">Ler arquitetura proposta</a></p>
 </div>
 
-> [!NOTE]
-> Este projeto é uma **demonstração**. A viagem, a posição do ônibus, os horários, o clima e os dados de atendimento são simulados. Nenhuma localização real é coletada.
+> [!IMPORTANT]
+> Este é um **protótipo acadêmico**. A viagem, o GPS, os horários, o clima, o atendimento e os estabelecimentos são simulados. Não há backend, banco de dados nem envio real de mensagens. A [arquitetura de produção](docs/arquitetura.md) descreve a próxima implementação, ainda não presente neste repositório.
 
-## O que você encontra
+## Proposta
 
-| Momento | Recursos disponíveis |
+O passageiro usa o localizador da passagem para consultar a viagem. Antes de partir, encontra o ônibus e a plataforma. Na estrada, acompanha rota, próximas paradas e serviços. Na chegada, consulta o destino e pode avaliar a experiência. O protótipo demonstra essa jornada em 15 páginas responsivas.
+
+```mermaid
+flowchart TD
+    A["Localizador BR1024"] --> B["Embarque: veículo e plataforma"]
+    B --> C["Trajeto: rota, paradas e link familiar"]
+    C --> D["Chegada: destino e avaliação"]
+```
+
+| Etapa | Telas e recursos |
 | --- | --- |
-| **Antes da partida** | Identificação do ônibus, placa e foto; plataforma de embarque; mapa interno da rodoviária. |
-| **Durante a viagem** | Mapa do trajeto, posição simulada do ônibus, próximas paradas, estabelecimentos, link de acompanhamento e informações de emergência. |
-| **Depois da chegada** | Resumo da viagem, clima ilustrativo no destino, roteiros em São Paulo e avaliação. |
+| Antes da partida | Dados e foto do ônibus, placa, plataforma 12, mapa interno da rodoviária |
+| Durante a viagem | Mapa interativo, posição **simulada**, paradas, serviços, link familiar de demonstração |
+| Depois da chegada | Resumo, clima ilustrativo, roteiros em São Paulo, avaliação local |
 
-A interface se adapta à etapa da viagem: **“Meu ônibus” e “Encontrar plataforma” aparecem durante o embarque e saem da navegação quando o trajeto começa**.
+A interface muda com a etapa: os atalhos de embarque saem da navegação quando o trajeto começa. O percurso de exemplo vai da Rodoviária Novo Rio ao Terminal Rodoviário Tietê.
 
-## Teste em poucos passos
+## Experimente
 
-É preciso ter **Python 3** para servir os arquivos localmente. Para usar os atalhos abaixo, tenha também **Node.js e npm**. Não há pacotes para instalar.
+Abra o [site publicado](https://diogofrota.github.io/cyberbus/) e informe **`BR1024`**. Para executar localmente, instale Python 3; os atalhos com npm também exigem Node.js:
 
 ```bash
 git clone https://github.com/diogofrota/cyberbus.git
@@ -27,63 +37,67 @@ cd cyberbus
 npm run dev
 ```
 
-Abra **http://localhost:4173** e informe o localizador **`BR1024`**. Também é possível tocar no código de exemplo para preencher o campo.
+Acesse `http://localhost:4173`. Sem npm, use `python3 -m http.server 4173` na raiz do projeto. A simulação fica 1 minuto em preparação, avança pela viagem em 100 segundos e mostra a chegada por 1 minuto, reiniciando o ciclo automaticamente. Uma nova consulta reinicia o embarque.
 
-Sem npm, inicie o servidor com `python3 -m http.server 4173` na raiz do projeto.
+## Como funciona hoje
 
-### Como funciona a simulação
-
-| Etapa | Duração | O que acontece |
-| --- | ---: | --- |
-| Preparação do embarque | 1 minuto | O ônibus fica no terminal; você pode conferir a foto e encontrar a plataforma 12. |
-| Viagem | 100 segundos | O ônibus avança pela rota simulada; os acessos de embarque desaparecem. |
-| Chegada | 1 minuto | O resumo e a avaliação ficam disponíveis. |
-| Novo ciclo | Automático | A demonstração volta à preparação do embarque. |
-
-Uma nova consulta pelo localizador reinicia o minuto de embarque. O tempo restante não aparece como cronômetro na interface.
-
-## Páginas e recursos
-
-- **Minha viagem:** reúne os acessos relevantes para cada etapa e mostra o estado atual do trajeto.
-- **Ônibus e rodoviária:** trazem a identificação do veículo e um mapa interno em SVG até a plataforma.
-- **Rota e acompanhamento público:** exibem o trajeto em mapa interativo e uma posição de GPS simulada.
-- **Paradas e serviços:** mostram horários, detalhes dos pontos de apoio e estabelecimentos demonstrativos.
-- **Compartilhamento:** permite copiar um link para a página pública de acompanhamento.
-- **Chegada:** apresenta clima ilustrativo, roteiros turísticos e avaliação da experiência.
-
-O percurso demonstrativo vai da **Rodoviária Novo Rio, no Rio de Janeiro, ao Terminal Rodoviário Tietê, em São Paulo**.
-
-## Estrutura do projeto
+```mermaid
+flowchart TD
+    A["HTML, CSS e JavaScript"] --> B["Dados locais em js/data.js"]
+    B --> C["Fases e posição em js/simulation.js"]
+    C --> D["Leaflet e OpenStreetMap"]
+    C --> E["Sessão em localStorage"]
+```
 
 | Caminho | Responsabilidade |
 | --- | --- |
-| `index.html` e demais páginas `.html` | Telas do protótipo multipágina. |
-| `css/` | Estilos globais, componentes e ajustes responsivos. |
-| `js/data.js` | Dados fixos da viagem, do ônibus, das paradas e da simulação. |
-| `js/simulation.js` | Fases, avanço da viagem e persistência local da sessão. |
-| `js/app.js` | Navegação compartilhada, ícones, alertas e utilitários da interface. |
-| `js/real-map.js` | Mapa interativo usado na rota e no acompanhamento. |
-| `assets/images/` | Imagens locais do ônibus, serviços e roteiros. |
-| `scripts/` | Validação das páginas e geração da versão estática. |
-| `dist/` | Arquivos prontos para hospedagem estática. |
+| `index.html` e outras páginas `.html` | Interface multipágina |
+| `css/` | Estilos, componentes e responsividade |
+| `js/data.js` | Viagem, ônibus, paradas, serviços e rota de exemplo |
+| `js/simulation.js` | Fases, progresso, posição e sessão local |
+| `js/real-map.js` | Mapa da rota e marcadores |
+| `js/app.js` | Navegação e recursos comuns |
+| `assets/images/` | Imagens locais |
+| `scripts/` e `dist/` | Validação e versão estática |
 
-O projeto usa **HTML, CSS e JavaScript sem framework**. Os mapas de rota usam **Leaflet 1.9.4** e mapas base do **OpenStreetMap**; a geometria do trajeto demonstrativo está nos dados locais. O mapa interno da rodoviária é um SVG do próprio projeto.
+O mapa usa Leaflet 1.9.4 e mapas base OpenStreetMap, que precisam de internet. A geometria da rota está no projeto; o mapa interno do terminal é um SVG local.
 
-## Validar e gerar a versão estática
+## Evolução proposta
+
+O [documento de arquitetura](docs/arquitetura.md) detalha o fluxo do localizador, a API, as fontes de dados, um modelo relacional em PostgreSQL, o GPS enviado por aparelho autorizado no ônibus e o link temporário de acompanhamento familiar. O diagrama abaixo resume a separação entre os canais:
+
+```mermaid
+flowchart TD
+    A["Reserva e bilhete"] --> B["API CyberBus"]
+    C["GPS do aparelho autorizado"] --> D["Ingestão de telemetria"]
+    D --> E[(PostgreSQL)]
+    B <--> E
+    B --> F["Passageiro e familiar autorizado"]
+```
+
+No produto futuro, o **localizador único identifica uma reserva** e a reserva aponta para uma viagem compartilhada por vários passageiros. O navegador recebe somente o último estado validado; o servidor processa e distribui as atualizações. Um familiar acessaria apenas rota, posição, paradas e ETA mediante token aleatório com expiração e revogação.
+
+## Validação
 
 ```bash
 python3 scripts/validate_site.py
 npm run build
 ```
 
-A validação confere as 15 páginas HTML, metadados, identificadores e referências locais. O build copia páginas, estilos, scripts e imagens para `dist/`. A configuração de hospedagem em `.openai/hosting.json` usa essa pasta.
+O script confere as 15 páginas HTML, metadados, identificadores e referências locais. O build copia a aplicação para `dist/`.
 
 ## Limites da demonstração
 
-- Não há backend, banco de dados, autenticação, GPS real ou consulta de clima em tempo real.
-- A sessão da simulação e a avaliação são guardadas no `localStorage` do navegador.
-- Os botões de WhatsApp e e-mail demonstram a ação na interface; o envio de mensagens não é realizado pelo protótipo.
-- O mapa interativo precisa de internet para carregar o Leaflet e os mapas base. O mapa interno em SVG é local.
-- As informações de emergência são ilustrativas e não acionam um serviço de atendimento.
+- O localizador `BR1024` e o token de compartilhamento são fixos e demonstrativos.
+- Sessão da simulação e avaliação são guardadas em `localStorage`.
+- Os botões WhatsApp e e-mail não enviam mensagens; o site mostra somente uma confirmação simulada.
+- Dados de emergência não acionam atendimento.
+- Nenhuma localização real é coletada.
 
-Os créditos e as licenças das fotos dos roteiros aparecem nas respectivas páginas do aplicativo.
+Os créditos e licenças das fotos turísticas aparecem nas respectivas páginas do site.
+
+## Equipe
+
+- Diogo da Silva Frota Soares
+- Manuela de Camargo Malta
+- Juan
